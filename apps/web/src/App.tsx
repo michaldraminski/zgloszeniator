@@ -170,6 +170,7 @@ export default function App() {
   const [selectedAthleteKeys, setSelectedAthleteKeys] = useState<string[]>([]);
   const [selectedEventIds, setSelectedEventIds] = useState<Record<string, string[]>>({});
   const [editedTimes, setEditedTimes] = useState<Record<string, Record<string, string>>>({});
+  const [collapsedAthleteKeys, setCollapsedAthleteKeys] = useState<string[]>([]);
   const [duplicateHistoryFiles, setDuplicateHistoryFiles] = useState<string[]>([]);
   const [confirmNewSubmission, setConfirmNewSubmission] = useState(false);
 
@@ -1156,116 +1157,139 @@ export default function App() {
                 </div>
 
                 <div className="athlete-entry-options">
-                  {selectedAthletes.map((athlete) => (
-                    <fieldset className="athlete-entry-card" key={athlete.athleteKey}>
-                      <legend>
-                        {athlete.athlete.lastName}, {athlete.athlete.firstName} ({athlete.athlete.birthYear})
-                      </legend>
-                      {getClubMismatch(
-                        importedHistory.clubNamesByAthleteKey.get(athlete.athleteKey) ?? [],
-                        clubDetails.name,
-                      ).length > 0 && (
-                        <p className="club-mismatch-warning" role="status">
-                          {pl.fileImport.clubMismatch(
-                            getClubMismatch(
-                              importedHistory.clubNamesByAthleteKey.get(athlete.athleteKey) ?? [],
-                              clubDetails.name,
-                            ),
-                            clubDetails.name,
-                          )}
-                        </p>
-                      )}
-                      {athlete.events.length === 0 ? (
-                        <p>{pl.fileImport.noEligibleEvents}</p>
-                      ) : (
-                        <div className="discipline-options">
-                          {athlete.events.map((option) => {
-                            const eventId = option.event.eventId;
-                            const checked = isEventSelected(athlete, option);
-                            const editedValue = editedTimes[athlete.athleteKey]?.[eventId];
-                            const value = editedValue === undefined
-                              ? (option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '')
-                              : displaySwimTimeInput(editedValue);
-                            const invalidTime = value.trim() !== '' && parseSwimTimeInput(value) === null;
+                  {selectedAthletes.map((athlete, index) => {
+                    const collapsed = collapsedAthleteKeys.includes(athlete.athleteKey);
+                    const bodyId = `athlete-entry-body-${index}`;
 
-                            return (
-                              <div className="discipline-option" key={eventId}>
-                                <label>
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={(event) =>
-                                      toggleEvent(athlete, eventId, event.target.checked)
-                                    }
-                                  />
-                                  <span>
-                                    {option.event.number}. {option.event.disciplineKey}
-                                  </span>
-                                </label>
-                                  <div className="time-control">
-                                    <div className="time-field">
-                                      <SwimTimeInput
-                                        value={value}
-                                        disabled={!checked}
-                                        invalid={invalidTime}
-                                        errorId={`time-error-${athlete.athleteKey}-${eventId}`}
-                                        athleteLabel={`${athlete.athlete.lastName}, ${athlete.athlete.firstName}`}
-                                        disciplineLabel={option.event.disciplineKey ?? ''}
-                                        onChange={(nextValue) => updateTime(athlete.athleteKey, eventId, nextValue)}
+                    return (
+                      <fieldset className="athlete-entry-card" key={athlete.athleteKey}>
+                        <legend className="athlete-entry-heading">
+                          <span>{athlete.athlete.lastName}, {athlete.athlete.firstName}</span>
+                          <button
+                            className="athlete-card-toggle"
+                            type="button"
+                            aria-controls={bodyId}
+                            aria-expanded={!collapsed}
+                            onClick={() => setCollapsedAthleteKeys((current) =>
+                              collapsed
+                                ? current.filter((key) => key !== athlete.athleteKey)
+                                : [...current, athlete.athleteKey],
+                            )}
+                          >
+                            {collapsed ? pl.fileImport.expandAthlete : pl.fileImport.collapseAthlete}
+                          </button>
+                        </legend>
+                        <div id={bodyId} hidden={collapsed}>
+                          <p className="athlete-entry-birth-year">
+                            {pl.roster.birthYear}: {athlete.athlete.birthYear}
+                          </p>
+                          {getClubMismatch(
+                            importedHistory.clubNamesByAthleteKey.get(athlete.athleteKey) ?? [],
+                            clubDetails.name,
+                          ).length > 0 && (
+                            <p className="club-mismatch-warning" role="status">
+                              {pl.fileImport.clubMismatch(
+                                getClubMismatch(
+                                  importedHistory.clubNamesByAthleteKey.get(athlete.athleteKey) ?? [],
+                                  clubDetails.name,
+                                ),
+                                clubDetails.name,
+                              )}
+                            </p>
+                          )}
+                          {athlete.events.length === 0 ? (
+                            <p>{pl.fileImport.noEligibleEvents}</p>
+                          ) : (
+                            <div className="discipline-options">
+                              {athlete.events.map((option) => {
+                                const eventId = option.event.eventId;
+                                const checked = isEventSelected(athlete, option);
+                                const editedValue = editedTimes[athlete.athleteKey]?.[eventId];
+                                const value = editedValue === undefined
+                                  ? (option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '')
+                                  : displaySwimTimeInput(editedValue);
+                                const invalidTime = value.trim() !== '' && parseSwimTimeInput(value) === null;
+
+                                return (
+                                  <div className="discipline-option" key={eventId}>
+                                    <label>
+                                      <input
+                                        type="checkbox"
+                                        checked={checked}
+                                        onChange={(event) =>
+                                          toggleEvent(athlete, eventId, event.target.checked)
+                                        }
                                       />
-                                      {invalidTime && (
-                                        <small className="time-error" role="alert" id={`time-error-${athlete.athleteKey}-${eventId}`}>
-                                          {pl.fileImport.invalidTime}
-                                        </small>
-                                      )}
-                                    </div>
-                                  <div className="time-adjustment-controls">
-                                    <button
-                                      type="button"
-                                      aria-label={`${pl.fileImport.roundTimeUp} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
-                                      title={pl.fileImport.roundTimeUp}
-                                      disabled={!checked || parseSwimTimeInput(value) === null}
-                                      onClick={() => {
-                                        const adjusted = adjustSwimTimeToSecond(value, 'up');
-                                        if (adjusted !== null) updateTime(athlete.athleteKey, eventId, adjusted);
-                                      }}
-                                    >+</button>
-                                    <button
-                                      type="button"
-                                      aria-label={`${pl.fileImport.roundTimeDown} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
-                                      title={pl.fileImport.roundTimeDown}
-                                      disabled={!checked || parseSwimTimeInput(value) === null}
-                                      onClick={() => {
-                                        const adjusted = adjustSwimTimeToSecond(value, 'down');
-                                        if (adjusted !== null) updateTime(athlete.athleteKey, eventId, adjusted);
-                                      }}
-                                    >−</button>
-                                    {option.suggestedTime && (
-                                      <button
-                                        className="time-reset-button"
-                                        type="button"
-                                        aria-label={`${pl.fileImport.restoreSuggestedTime} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
-                                        title={pl.fileImport.restoreSuggestedTime}
-                                        disabled={!checked}
-                                        onClick={() => updateTime(
-                                          athlete.athleteKey,
-                                          eventId,
-                                          formatSwimTime(option.suggestedTime!.timeCs),
+                                      <span>
+                                        {option.event.number}. {option.event.disciplineKey}
+                                      </span>
+                                    </label>
+                                    <div className="time-control">
+                                      <div className="time-field">
+                                        <SwimTimeInput
+                                          value={value}
+                                          disabled={!checked}
+                                          invalid={invalidTime}
+                                          errorId={`time-error-${athlete.athleteKey}-${eventId}`}
+                                          athleteLabel={`${athlete.athlete.lastName}, ${athlete.athlete.firstName}`}
+                                          disciplineLabel={option.event.disciplineKey ?? ''}
+                                          onChange={(nextValue) => updateTime(athlete.athleteKey, eventId, nextValue)}
+                                        />
+                                        {invalidTime && (
+                                          <small className="time-error" role="alert" id={`time-error-${athlete.athleteKey}-${eventId}`}>
+                                            {pl.fileImport.invalidTime}
+                                          </small>
                                         )}
-                                      >↶</button>
+                                      </div>
+                                      <div className="time-adjustment-controls">
+                                        <button
+                                          type="button"
+                                          aria-label={`${pl.fileImport.roundTimeUp} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
+                                          title={pl.fileImport.roundTimeUp}
+                                          disabled={!checked || parseSwimTimeInput(value) === null}
+                                          onClick={() => {
+                                            const adjusted = adjustSwimTimeToSecond(value, 'up');
+                                            if (adjusted !== null) updateTime(athlete.athleteKey, eventId, adjusted);
+                                          }}
+                                        >+</button>
+                                        <button
+                                          type="button"
+                                          aria-label={`${pl.fileImport.roundTimeDown} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
+                                          title={pl.fileImport.roundTimeDown}
+                                          disabled={!checked || parseSwimTimeInput(value) === null}
+                                          onClick={() => {
+                                            const adjusted = adjustSwimTimeToSecond(value, 'down');
+                                            if (adjusted !== null) updateTime(athlete.athleteKey, eventId, adjusted);
+                                          }}
+                                        >−</button>
+                                        {option.suggestedTime && (
+                                          <button
+                                            className="time-reset-button"
+                                            type="button"
+                                            aria-label={`${pl.fileImport.restoreSuggestedTime} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
+                                            title={pl.fileImport.restoreSuggestedTime}
+                                            disabled={!checked}
+                                            onClick={() => updateTime(
+                                              athlete.athleteKey,
+                                              eventId,
+                                              formatSwimTime(option.suggestedTime!.timeCs),
+                                            )}
+                                          >↶</button>
+                                        )}
+                                      </div>
+                                    </div>
+                                    {option.suggestedTime && (
+                                      <small className="time-source">{getSuggestedTimeLabel(option)}</small>
                                     )}
                                   </div>
-                                </div>
-                                {option.suggestedTime && (
-                                  <small className="time-source">{getSuggestedTimeLabel(option)}</small>
-                                )}
-                              </div>
-                            );
-                          })}
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </fieldset>
-                  ))}
+                      </fieldset>
+                    );
+                  })}
                 </div>
               </div>
             </>

@@ -148,6 +148,8 @@ export const pl = {
     importOrder: 'kolejność wczytania',
     noAthletes: 'W zaimportowanych plikach nie znaleziono zawodników.',
     athleteListLabel: 'Lista zawodników do zgłoszenia',
+    collapseAthlete: 'Zwiń zgłoszenia',
+    expandAthlete: 'Rozwiń zgłoszenia',
     ageSuffix: 'lat',
     timeFor: 'Czas dla',
     invitation: 'Zaproszenie',

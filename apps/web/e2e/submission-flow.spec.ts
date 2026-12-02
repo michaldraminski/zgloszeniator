@@ -43,6 +43,14 @@ test('creates a submission and reuses it as history for the next meet', async ({
   const athleteCheckbox = page.getByRole('checkbox', { name: /Swimmer, Example \(2012\)/ });
   await expect(athleteCheckbox).toBeVisible();
   await athleteCheckbox.check();
+  const athleteCard = page.locator('.athlete-entry-card').filter({ hasText: 'Swimmer, Example' });
+  const collapseAthleteButton = athleteCard.getByRole('button', { name: 'Zwiń zgłoszenia' });
+  await expect(collapseAthleteButton).toHaveAttribute('aria-expanded', 'true');
+  await collapseAthleteButton.click();
+  await expect(athleteCard.getByRole('button', { name: 'Rozwiń zgłoszenia' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(athleteCard.getByRole('textbox', { name: 'Minuty — 50m SF — Swimmer, Example', exact: true })).toHaveCount(0);
+  await expect(athleteCheckbox).toBeChecked();
+  await athleteCard.getByRole('button', { name: 'Rozwiń zgłoszenia' }).click();
   const entryMinutesInput = page.getByRole('textbox', { name: 'Minuty — 50m SF — Swimmer, Example', exact: true });
   await expect(entryMinutesInput).toHaveValue('00');
 
