@@ -376,9 +376,11 @@ export default function App() {
         athleteName: `${athlete.athlete.lastName}, ${athlete.athlete.firstName}`,
         birthYear: athlete.athlete.birthYear,
         eventLabel: `${option.event.number}. ${option.event.disciplineKey ?? ''}`,
-        time: editedValue !== undefined
-          ? displaySwimTimeInput(editedValue)
-          : option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '',
+        time: editedValue === 'NT'
+          ? 'NT'
+          : editedValue !== undefined
+            ? displaySwimTimeInput(editedValue)
+            : option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '',
       };
     });
     const relays = relayDrafts.map((row) => {
@@ -506,8 +508,12 @@ export default function App() {
           continue;
         }
         const eventId = option.event.eventId;
-        const value = editedTimes[athlete.athleteKey]?.[eventId] ??
-          (option.suggestedTime ? formatTime(option.suggestedTime.timeCs) : '');
+        const editedValue = editedTimes[athlete.athleteKey]?.[eventId];
+        if (editedValue === 'NT') {
+          entries.push({ eventId, timeCs: null });
+          continue;
+        }
+        const value = editedValue ?? (option.suggestedTime ? formatTime(option.suggestedTime.timeCs) : '');
         const timeCs = parseSwimTimeInput(value);
         if (timeCs === null) {
           setGenerationError(pl.export.invalidOrMissingTime);
@@ -1183,10 +1189,13 @@ export default function App() {
                             const eventId = option.event.eventId;
                             const checked = isEventSelected(athlete, option);
                             const editedValue = editedTimes[athlete.athleteKey]?.[eventId];
-                            const value = editedValue === undefined
-                              ? (option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '')
-                              : displaySwimTimeInput(editedValue);
-                            const invalidTime = value.trim() !== '' && parseSwimTimeInput(value) === null;
+                            const isNoTime = editedValue === 'NT';
+                            const value = isNoTime
+                              ? ''
+                              : editedValue === undefined
+                                ? (option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '')
+                                : displaySwimTimeInput(editedValue);
+                            const invalidTime = !isNoTime && value.trim() !== '' && parseSwimTimeInput(value) === null;
 
                             return (
                               <div className="discipline-option" key={eventId}>
@@ -1206,7 +1215,7 @@ export default function App() {
                                     <div className="time-field">
                                       <SwimTimeInput
                                         value={value}
-                                        disabled={!checked}
+                                        disabled={!checked || isNoTime}
                                         invalid={invalidTime}
                                         errorId={`time-error-${athlete.athleteKey}-${eventId}`}
                                         athleteLabel={`${athlete.athlete.lastName}, ${athlete.athlete.firstName}`}
@@ -1221,10 +1230,26 @@ export default function App() {
                                     </div>
                                   <div className="time-adjustment-controls">
                                     <button
+                                      className={`no-time-toggle${isNoTime ? ' no-time-active' : ''}`}
+                                      type="button"
+                                      aria-label={`${isNoTime ? pl.fileImport.replaceNoTime : pl.fileImport.setNoTime} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
+                                      aria-pressed={isNoTime}
+                                      disabled={!checked}
+                                      onClick={() => updateTime(
+                                        athlete.athleteKey,
+                                        eventId,
+                                        isNoTime
+                                          ? option.suggestedTime
+                                            ? formatSwimTime(option.suggestedTime.timeCs)
+                                            : ''
+                                          : 'NT',
+                                      )}
+                                    >NT</button>
+                                    <button
                                       type="button"
                                       aria-label={`${pl.fileImport.roundTimeUp} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
                                       title={pl.fileImport.roundTimeUp}
-                                      disabled={!checked || parseSwimTimeInput(value) === null}
+                                      disabled={!checked || isNoTime || parseSwimTimeInput(value) === null}
                                       onClick={() => {
                                         const adjusted = adjustSwimTimeToSecond(value, 'up');
                                         if (adjusted !== null) updateTime(athlete.athleteKey, eventId, adjusted);
@@ -1234,7 +1259,7 @@ export default function App() {
                                       type="button"
                                       aria-label={`${pl.fileImport.roundTimeDown} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
                                       title={pl.fileImport.roundTimeDown}
-                                      disabled={!checked || parseSwimTimeInput(value) === null}
+                                      disabled={!checked || isNoTime || parseSwimTimeInput(value) === null}
                                       onClick={() => {
                                         const adjusted = adjustSwimTimeToSecond(value, 'down');
                                         if (adjusted !== null) updateTime(athlete.athleteKey, eventId, adjusted);
@@ -1246,7 +1271,7 @@ export default function App() {
                                         type="button"
                                         aria-label={`${pl.fileImport.restoreSuggestedTime} — ${athlete.athlete.lastName}, ${option.event.disciplineKey}`}
                                         title={pl.fileImport.restoreSuggestedTime}
-                                        disabled={!checked}
+                                        disabled={!checked || isNoTime}
                                         onClick={() => updateTime(
                                           athlete.athleteKey,
                                           eventId,
@@ -1256,6 +1281,7 @@ export default function App() {
                                     )}
                                   </div>
                                 </div>
+                                {isNoTime && <small className="no-time-status">NT</small>}
                                 {option.suggestedTime && (
                                   <small className="time-source">{getSuggestedTimeLabel(option)}</small>
                                 )}
@@ -1475,9 +1501,11 @@ export default function App() {
                   {submissionSummaryEntries.map(({ athlete, option }) => {
                     const eventId = option.event.eventId;
                     const editedValue = editedTimes[athlete.athleteKey]?.[eventId];
-                    const time = editedValue !== undefined
-                      ? displaySwimTimeInput(editedValue)
-                      : option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '';
+                    const time = editedValue === 'NT'
+                      ? 'NT'
+                      : editedValue !== undefined
+                        ? displaySwimTimeInput(editedValue)
+                        : option.suggestedTime ? formatSwimTime(option.suggestedTime.timeCs) : '';
                     return (
                       <li key={`${athlete.athleteKey}-${eventId}`}>
                         {athlete.athlete.lastName}, {athlete.athlete.firstName} ({athlete.athlete.birthYear}) — {option.event.number}. {option.event.disciplineKey}: {time || pl.export.missingTime}

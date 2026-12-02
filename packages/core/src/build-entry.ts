@@ -10,7 +10,7 @@ export interface EntryDraftAthlete {
   lastName: string;
   birthYear: number;
   gender: Gender;
-  entries: Array<{ eventId: string; timeCs: number }>;
+  entries: Array<{ eventId: string; timeCs: number | null }>;
 }
 
 export interface EntryDraftRelay {
@@ -99,11 +99,11 @@ function validateDraft(meet: Meet, draft: EntryFileDraft): void {
     const disciplines = new Set<string>();
     const eventIds = new Set<string>();
     for (const entry of athlete.entries) {
-      if (
+      if (entry.timeCs !== null && (
         !Number.isSafeInteger(entry.timeCs) ||
         entry.timeCs < 0 ||
         parseTime(formatTime(entry.timeCs)) !== entry.timeCs
-      ) {
+      )) {
         throw new EntryFileGenerationError('Invalid entry time');
       }
       const event = meet.events.find((candidate) => candidate.eventId === entry.eventId);
@@ -184,7 +184,7 @@ function renderClub(draft: EntryFileDraft): string {
   );
   const athletesXml = draft.athletes.map((athlete, athleteIndex) => {
     const entriesXml = athlete.entries.map((entry) =>
-      `          <ENTRY eventid="${xmlAttribute(entry.eventId)}" entrytime="${formatTime(entry.timeCs)}" />`,
+      `          <ENTRY eventid="${xmlAttribute(entry.eventId)}" entrytime="${entry.timeCs === null ? 'NT' : formatTime(entry.timeCs)}" />`,
     ).join('\r\n');
     const entriesXmlBlock = athlete.entries.length > 0
       ? ['          <ENTRIES>', entriesXml, '          </ENTRIES>']

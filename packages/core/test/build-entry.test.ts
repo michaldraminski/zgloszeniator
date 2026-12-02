@@ -61,6 +61,24 @@ describe('buildEntryFile', () => {
     });
   });
 
+  it('exports and reparses an individual entry with an explicit NT time', () => {
+    const meet = parseInvitation(invitationXml);
+    const archive = buildEntryFile(meet, {
+      ...sampleDraft,
+      athletes: [{
+        ...sampleDraft.athletes[0],
+        entries: [{ eventId: 'synthetic-event-1', timeCs: null }],
+      }],
+    });
+    const { xml } = readLxf(archive);
+    const parsed = parseEntryFile(xml);
+
+    expect(xml).toContain('<ENTRY eventid="synthetic-event-1" entrytime="NT" />');
+    expect(parsed.clubs[0].athletes[0].entries).toEqual([
+      { eventId: 'synthetic-event-1', disciplineKey: '50m SF', timeCs: null },
+    ]);
+  });
+
   it('uses a generated submission as history for the next meet with different event IDs', () => {
     const firstMeet = parseInvitation(invitationXml);
     const firstSubmission = buildEntryFile(firstMeet, sampleDraft);
