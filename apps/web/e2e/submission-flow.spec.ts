@@ -185,6 +185,35 @@ test('starts a new meet while preserving imported history', async ({ browser }, 
   }
 });
 
+test('keeps a newly added selected athlete at the top and applies the chosen sort after deselection', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('status').filter({ hasText: 'Zmiany zapisane lokalnie' })).toBeVisible();
+  await selectFiles(page, 'Wybierz zaproszenie (.lxf lub .lef)', [invitationPath]);
+  await selectFiles(page, 'Dodaj zgłoszenie, wyniki lub zaproszenie', [previousEntryPath]);
+
+  await page.getByLabel('Nazwisko', { exact: true }).fill('Zzz Synthetic');
+  await page.getByLabel('Imię', { exact: true }).fill('Newcomer');
+  await page.getByLabel('Rok urodzenia', { exact: true }).fill('2015');
+  await page.getByRole('button', { name: 'Dodaj zawodnika' }).click();
+
+  const athleteChoices = page.locator('.athlete-list .athlete-choice');
+  const newAthleteChoice = athleteChoices.filter({ hasText: 'Zzz Synthetic, Newcomer' });
+  await expect(athleteChoices.first()).toContainText('Zzz Synthetic, Newcomer');
+  await expect(newAthleteChoice.getByRole('checkbox')).toBeChecked();
+
+  await page.getByLabel('Sortuj według').selectOption('age');
+  await expect(athleteChoices.first()).toContainText('Zzz Synthetic, Newcomer');
+  await page.getByLabel('Sortuj według').selectOption('alphabetical');
+  const newAthleteCard = page.locator('.athlete-entry-card').filter({ hasText: 'Zzz Synthetic, Newcomer' });
+  const collapseButton = newAthleteCard.locator('.athlete-card-toggle');
+  await collapseButton.click();
+  await expect(collapseButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(athleteChoices.first()).toContainText('Swimmer, Example');
+  await expect(athleteChoices.last()).toContainText('Zzz Synthetic, Newcomer');
+
+  await newAthleteChoice.getByRole('checkbox').uncheck();
+  await expect(athleteChoices.first()).toContainText('Swimmer, Example');
+  await expect(athleteChoices.last()).toContainText('Zzz Synthetic, Newcomer');
 test('exports a selected individual entry with an explicit NT time', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('status').filter({ hasText: 'Zmiany zapisane lokalnie' })).toBeVisible();

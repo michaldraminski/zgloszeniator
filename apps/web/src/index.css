@@ -623,19 +623,27 @@ hr {
   background: #f1f5f9;
 }
 
-.athlete-search {
+.athlete-list-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, auto);
+  gap: 0.5rem 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.athlete-search,
+.athlete-sort {
   display: grid;
   grid-template-columns: minmax(110px, auto) minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
-  max-width: 34rem;
-  margin: 0 0 1rem;
   color: #334155;
   font-size: 0.9rem;
   font-weight: 650;
 }
 
-.athlete-search input {
+.athlete-search input,
+.athlete-sort select {
   width: 100%;
   min-height: 2.5rem;
   padding: 0.45rem 0.65rem;
@@ -646,9 +654,17 @@ hr {
   font: inherit;
 }
 
-.athlete-search input:focus {
+.athlete-search input:focus,
+.athlete-sort select:focus {
   outline: 3px solid #bfdbfe;
   border-color: #2563eb;
+}
+
+.athlete-sort-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.8rem;
 }
 
 .athlete-search-empty {
@@ -1244,6 +1260,14 @@ hr {
 
   .entry-planner-grid {
     grid-template-columns: 1fr;
+  }
+
+  .athlete-list-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .athlete-sort-hint {
+    grid-column: 1;
   }
 
   .athlete-list {
