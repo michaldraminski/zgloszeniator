@@ -4,7 +4,7 @@ Lokalna aplikacja internetowa do przygotowywania zgłoszeń na zawody pływackie
 
 ## Aplikacja online
 
-[Otwórz Zgłoszeniator w GitHub Pages](https://michaldraminski.github.io/zgloszeniator/)
+[Otwórz Zgłoszeniator](https://zgloszeniator.pl/)
 
 Strona jest publikowana z gałęzi `main` przez GitHub Actions. Aplikację można otworzyć bez instalowania programu; dane zgłoszeń pozostają lokalnie w przeglądarce.
 
