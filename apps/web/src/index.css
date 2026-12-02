@@ -1005,6 +1005,25 @@ hr {
   font-size: 1rem;
 }
 
+.time-adjustment-controls .no-time-toggle {
+  min-width: 2rem;
+  background: #fff;
+  color: #334155;
+  font-size: 0.72rem;
+}
+
+.time-adjustment-controls .no-time-active {
+  border-color: #1d4ed8;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.no-time-status {
+  color: #1e3a8a;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .time-source {
   color: #475569;
   font-size: 0.75rem;
