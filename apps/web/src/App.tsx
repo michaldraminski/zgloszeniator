@@ -24,7 +24,7 @@ import {
 } from '@lenex-entries/core';
 
 import { pl } from './i18n/pl';
-import { filterAthletes } from './roster';
+import { filterAthletes, sortAthletes, type AthleteSortOrder } from './roster';
 import { addUniqueHistoricalFiles, type HistoricalFileInput } from './file-import';
 import { SwimTimeInput } from './SwimTimeInput';
 import { relayMemberKeys, setRelayMemberAtPosition, toggleRelayMemberAssignment } from './relay-draft';
@@ -152,6 +152,7 @@ export default function App() {
   });
   const [athleteFormError, setAthleteFormError] = useState('');
   const [athleteSearch, setAthleteSearch] = useState('');
+  const [athleteSortOrder, setAthleteSortOrder] = useState<AthleteSortOrder>('alphabetical');
   const [clubDetails, setClubDetails] = useState({
     name: '',
     contactName: '',
@@ -263,14 +264,11 @@ export default function App() {
   for (const athlete of [...importedHistory.athletes, ...localAthletes]) {
     rosterByKey.set(identityKey(athlete), athlete);
   }
-  const rosterAthletes = [...rosterByKey.values()].sort((left, right) => {
-    const collator = new Intl.Collator('pl', { sensitivity: 'base' });
-    return (
-      collator.compare(left.lastName, right.lastName) ||
-      collator.compare(left.firstName, right.firstName) ||
-      left.birthYear - right.birthYear
-    );
-  });
+  const rosterAthletes = sortAthletes(
+    [...rosterByKey.values()],
+    athleteSortOrder,
+    selectedAthleteKeys,
+  );
   const visibleAthletes = filterAthletes(
     rosterAthletes,
     athleteSearch,
@@ -1150,15 +1148,34 @@ export default function App() {
                 </button>
               </div>
 
-              <label className="athlete-search">
-                <span>{pl.roster.search}</span>
-                <input
-                  type="search"
-                  value={athleteSearch}
-                  onChange={(event) => setAthleteSearch(event.target.value)}
-                  placeholder={pl.roster.searchPlaceholder}
-                />
-              </label>
+              <div className="athlete-list-controls">
+                <label className="athlete-search">
+                  <span>{pl.roster.search}</span>
+                  <input
+                    type="search"
+                    value={athleteSearch}
+                    onChange={(event) => setAthleteSearch(event.target.value)}
+                    placeholder={pl.roster.searchPlaceholder}
+                  />
+                </label>
+                <label className="athlete-sort">
+                  <span>{pl.roster.sortLabel}</span>
+                  <select
+                    value={athleteSortOrder}
+                    onChange={(event) => {
+                      const order = event.target.value;
+                      if (order === 'alphabetical' || order === 'age' || order === 'gender') {
+                        setAthleteSortOrder(order);
+                      }
+                    }}
+                  >
+                    <option value="alphabetical">{pl.roster.sortAlphabetical}</option>
+                    <option value="age">{pl.roster.sortAge}</option>
+                    <option value="gender">{pl.roster.sortGender}</option>
+                  </select>
+                </label>
+                <p className="athlete-sort-hint">{pl.roster.recentSelectionHint}</p>
+              </div>
 
               <div className="entry-planner-grid">
                 <div className="athlete-list" aria-label={pl.fileImport.athleteListLabel}>
