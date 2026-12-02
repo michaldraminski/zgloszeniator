@@ -43,6 +43,19 @@ test('creates a submission and reuses it as history for the next meet', async ({
   const athleteCheckbox = page.getByRole('checkbox', { name: /Swimmer, Example \(2012\)/ });
   await expect(athleteCheckbox).toBeVisible();
   await athleteCheckbox.check();
+  const athleteCard = page.locator('.athlete-entry-card').filter({ hasText: 'Swimmer, Example' });
+  const collapseAthleteButton = athleteCard.locator('.athlete-card-toggle');
+  await expect(collapseAthleteButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(collapseAthleteButton).toContainText('Swimmer, Example');
+  await expect(collapseAthleteButton.locator('.athlete-card-chevron')).toHaveText('⌄');
+  await collapseAthleteButton.click();
+  await expect(collapseAthleteButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(athleteCard).toHaveClass(/athlete-entry-card-collapsed/);
+  await expect(collapseAthleteButton.locator('.athlete-card-chevron')).toHaveText('›');
+  await expect(athleteCard.getByRole('textbox', { name: 'Minuty — 50m SF — Swimmer, Example', exact: true })).toHaveCount(0);
+  await expect(athleteCheckbox).toBeChecked();
+  await collapseAthleteButton.click();
+  await expect(athleteCard).not.toHaveClass(/athlete-entry-card-collapsed/);
   const entryMinutesInput = page.getByRole('textbox', { name: 'Minuty — 50m SF — Swimmer, Example', exact: true });
   await expect(entryMinutesInput).toHaveValue('00');
 
