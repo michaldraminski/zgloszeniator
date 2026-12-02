@@ -114,7 +114,7 @@ Derived from three real files of one meet (IV Runda KPP, Olecko, Oct 2026). Coun
 - Individual events are chosen by `(gender, disciplineKey, age)`. The user picks only the discipline. The event is derived and shown for transparency.
 - Relays are not resolved by age. The user chooses the relay event, category name and time.
 - If `AGEDATE@type` is not `YEAR`, throw `UnsupportedAgeDateType` (implement per the LENEX spec later).
-- Time is an **integer number of centiseconds** (`number`). "No time" is `null` internally. `00:00:00.00` is the LENEX "NT" convention, so verify it before relying on it.
+- Timed entries use an **integer number of centiseconds** (`number`). "No time" is `null` internally and is serialized as the literal `NT` in `ENTRY@entrytime`, verified against a Splash-generated LENEX 2.0 sample.
 - Only `status`-less results become observations. Times from a previous entry file are observations with lower trust (`source.kind = "entry"`).
 - Some results files omit `SWIMSTYLE@name`. Import the invitation from those same meets to recover labels using event IDs scoped to exact meet identity; never map IDs across different meets or infer mappings from partial event schedules. Unresolved results stay out of time suggestions until a matching invitation is imported.
 - Default time policy: best valid result at the same `course` with a known date within the previous 12 months; results with no meet date remain preferred to previous-entry times because the age of those results cannot be verified. If no eligible result exists, use the most recent entry time. Check the actual period required by each meet's regulations.
@@ -295,7 +295,6 @@ UX principles: the app provides a sticky four-step navigation for import, roster
 2. Do relay entries count toward `maxentriesathlete`? The golden file never has more than 4 individual entries per athlete.
 3. Are `swimstyleid` values stable across organizers? We key on `name`, but check another organizer's invitation.
   - Preliminary classic-swimming sample (`zaproszenie.lxf`, Bydgoszcz): six events, all without `SWIMSTYLE@name`, `@code`, or a non-empty `@swimstyleid`; `@stroke` and `@distance` are present. The available results sample is a different meet, so it does not establish a safe discipline join. Do not infer labels from those attributes until an explicit mapping rule is agreed and tested.
-4. Exact NT representation in entries (`00:00:00.00`?). Check the LENEX spec.
 5. The one entry without a result record (see 3.5) suggests a withdrawal or DNS. Confirm how results represent it.
 6. Safari may evict storage of rarely used sites. Backup and `persist()` are mandatory, not optional.
 7. Licence: MIT recommended (simplest). AGPL-3.0 if closed hosted forks are a concern.

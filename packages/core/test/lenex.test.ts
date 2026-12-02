@@ -131,6 +131,15 @@ describe('LENEX parsers', () => {
     });
   });
 
+  it('parses a literal NT entry time as an unknown time', () => {
+    const parsed = parseEntryFile(entryXml.replace('entrytime="00:00:31.25"', 'entrytime="NT"'));
+
+    expect(parsed.clubs[0].athletes[0].entries).toEqual([
+      { eventId: 'event-1', disciplineKey: '50m SF', timeCs: null },
+    ]);
+    expect(collectImportedHistory([{ kind: 'entry', entryFile: parsed }]).observations).toEqual([]);
+  });
+
   it('parses optional relay positions by local athlete ID', () => {
     const xmlWithPosition = entryXml
       .replace('firstname="Swimmer" birthdate=', 'firstname="Swimmer" athleteid="1" birthdate=')

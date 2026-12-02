@@ -365,8 +365,9 @@ function parseParsedEntries(container: XmlRecord | undefined, eventMap: Map<stri
   return (entriesNode ? children(entriesNode.ENTRY) : []).map((entry) => {
     const eventId = requiredAttr(entry, 'eventid', 'ENTRY');
     const entryTime = attr(entry, 'entrytime');
-    const timeCs = entryTime ? parseTime(entryTime) : null;
-    if (entryTime && timeCs === null) {
+    const isNoTime = entryTime?.toLocaleUpperCase('und') === 'NT';
+    const timeCs = isNoTime ? null : entryTime ? parseTime(entryTime) : null;
+    if (entryTime && !isNoTime && timeCs === null) {
       throw new LenexParseError(`Invalid ENTRY@entrytime: ${entryTime}`);
     }
     return {

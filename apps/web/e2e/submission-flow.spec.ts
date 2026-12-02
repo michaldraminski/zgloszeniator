@@ -184,3 +184,27 @@ test('starts a new meet while preserving imported history', async ({ browser }, 
     await context.close();
   }
 });
+
+test('exports a selected individual entry with an explicit NT time', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('status').filter({ hasText: 'Zmiany zapisane lokalnie' })).toBeVisible();
+  await selectFiles(page, 'Wybierz zaproszenie (.lxf lub .lef)', [invitationPath]);
+  await expect(page.getByRole('heading', { name: 'Synthetic Meet' })).toBeVisible();
+  await selectFiles(page, 'Dodaj zgłoszenie, wyniki lub zaproszenie', [previousEntryPath]);
+
+  const athleteCheckbox = page.getByRole('checkbox', { name: /Swimmer, Example \(2012\)/ });
+  await athleteCheckbox.check();
+  const athleteCard = page.locator('.athlete-entry-card').filter({ hasText: 'Swimmer, Example' });
+  const ntButton = athleteCard.locator('.no-time-toggle');
+  await ntButton.click();
+
+  await expect(ntButton).toHaveAttribute('aria-pressed', 'true');
+  await expect(athleteCard.locator('.no-time-status')).toHaveText('NT');
+  await expect(page.getByText('Niepoprawny format czasu', { exact: false })).toHaveCount(0);
+
+  await page.getByLabel('Nazwa klubu').fill('Synthetic Club');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Pobierz plik .lxf' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('Synthetic Club');
+});
