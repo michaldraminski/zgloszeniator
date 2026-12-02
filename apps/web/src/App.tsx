@@ -1162,7 +1162,10 @@ export default function App() {
                     const bodyId = `athlete-entry-body-${index}`;
 
                     return (
-                      <fieldset className="athlete-entry-card" key={athlete.athleteKey}>
+                      <fieldset
+                        className={`athlete-entry-card${collapsed ? ' athlete-entry-card-collapsed' : ''}`}
+                        key={athlete.athleteKey}
+                      >
                         <legend className="athlete-entry-heading">
                           <button
                             className="athlete-card-toggle"

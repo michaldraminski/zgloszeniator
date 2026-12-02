@@ -50,10 +50,12 @@ test('creates a submission and reuses it as history for the next meet', async ({
   await expect(collapseAthleteButton.locator('.athlete-card-chevron')).toHaveText('⌄');
   await collapseAthleteButton.click();
   await expect(collapseAthleteButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(athleteCard).toHaveClass(/athlete-entry-card-collapsed/);
   await expect(collapseAthleteButton.locator('.athlete-card-chevron')).toHaveText('›');
   await expect(athleteCard.getByRole('textbox', { name: 'Minuty — 50m SF — Swimmer, Example', exact: true })).toHaveCount(0);
   await expect(athleteCheckbox).toBeChecked();
   await collapseAthleteButton.click();
+  await expect(athleteCard).not.toHaveClass(/athlete-entry-card-collapsed/);
   const entryMinutesInput = page.getByRole('textbox', { name: 'Minuty — 50m SF — Swimmer, Example', exact: true });
   await expect(entryMinutesInput).toHaveValue('00');
 
