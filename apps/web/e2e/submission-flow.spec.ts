@@ -203,6 +203,14 @@ test('keeps a newly added selected athlete at the top and applies the chosen sor
 
   await page.getByLabel('Sortuj według').selectOption('age');
   await expect(athleteChoices.first()).toContainText('Zzz Synthetic, Newcomer');
+  await page.getByLabel('Sortuj według').selectOption('alphabetical');
+  const newAthleteCard = page.locator('.athlete-entry-card').filter({ hasText: 'Zzz Synthetic, Newcomer' });
+  const collapseButton = newAthleteCard.locator('.athlete-card-toggle');
+  await collapseButton.click();
+  await expect(collapseButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(athleteChoices.first()).toContainText('Swimmer, Example');
+  await expect(athleteChoices.last()).toContainText('Zzz Synthetic, Newcomer');
+
   await newAthleteChoice.getByRole('checkbox').uncheck();
   await expect(athleteChoices.first()).toContainText('Swimmer, Example');
   await expect(athleteChoices.last()).toContainText('Zzz Synthetic, Newcomer');

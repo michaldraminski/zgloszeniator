@@ -6,8 +6,10 @@ export function sortAthletes(
   athletes: readonly IncomingAthlete[],
   order: AthleteSortOrder,
   selectedAthleteKeys: readonly string[] = [],
+  collapsedAthleteKeys: readonly string[] = [],
 ): IncomingAthlete[] {
-  const recentSelectedKeys = [...new Set(selectedAthleteKeys)].reverse();
+  const collapsedKeys = new Set(collapsedAthleteKeys);
+  const recentSelectedKeys = [...new Set(selectedAthleteKeys.filter((key) => !collapsedKeys.has(key)))].reverse();
   const selectedOrder = new Map(recentSelectedKeys.map((key, index) => [key, index]));
   const collator = new Intl.Collator('pl', { sensitivity: 'base' });
 

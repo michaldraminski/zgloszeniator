@@ -268,6 +268,7 @@ export default function App() {
     [...rosterByKey.values()],
     athleteSortOrder,
     selectedAthleteKeys,
+    collapsedAthleteKeys,
   );
   const visibleAthletes = filterAthletes(
     rosterAthletes,

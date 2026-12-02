@@ -86,4 +86,20 @@ describe('sortAthletes', () => {
       athletes[1],
     ]);
   });
+
+  it('returns collapsed selected athletes to the chosen sort order', () => {
+    const activeKey = identityKey(athletes[1]);
+    const selectedKeys = [identityKey(athletes[0]), activeKey];
+
+    expect(sortAthletes(athletes, 'alphabetical', selectedKeys, [activeKey])).toEqual([
+      athletes[0],
+      athletes[2],
+      athletes[1],
+    ]);
+    expect(sortAthletes(athletes, 'alphabetical', [activeKey], [activeKey])).toEqual([
+      athletes[2],
+      athletes[0],
+      athletes[1],
+    ]);
+  });
 });
