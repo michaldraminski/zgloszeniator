@@ -150,6 +150,8 @@ export const pl = {
     athleteListLabel: 'Lista zawodników do zgłoszenia',
     setNoTime: 'Ustaw czas NT',
     replaceNoTime: 'Zastąp NT czasem',
+    collapseAthlete: 'Zwiń zgłoszenia',
+    expandAthlete: 'Rozwiń zgłoszenia',
     ageSuffix: 'lat',
     timeFor: 'Czas dla',
     invitation: 'Zaproszenie',
