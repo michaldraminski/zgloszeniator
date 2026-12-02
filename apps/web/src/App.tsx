@@ -1164,10 +1164,10 @@ export default function App() {
                     return (
                       <fieldset className="athlete-entry-card" key={athlete.athleteKey}>
                         <legend className="athlete-entry-heading">
-                          <span>{athlete.athlete.lastName}, {athlete.athlete.firstName}</span>
                           <button
                             className="athlete-card-toggle"
                             type="button"
+                            aria-label={`${collapsed ? pl.fileImport.expandAthlete : pl.fileImport.collapseAthlete} — ${athlete.athlete.lastName}, ${athlete.athlete.firstName}`}
                             aria-controls={bodyId}
                             aria-expanded={!collapsed}
                             onClick={() => setCollapsedAthleteKeys((current) =>
@@ -1176,7 +1176,10 @@ export default function App() {
                                 : [...current, athlete.athleteKey],
                             )}
                           >
-                            {collapsed ? pl.fileImport.expandAthlete : pl.fileImport.collapseAthlete}
+                            <span>{athlete.athlete.lastName}, {athlete.athlete.firstName}</span>
+                            <span className="athlete-card-chevron" aria-hidden="true">
+                              {collapsed ? '›' : '⌄'}
+                            </span>
                           </button>
                         </legend>
                         <div id={bodyId} hidden={collapsed}>

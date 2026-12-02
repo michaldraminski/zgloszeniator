@@ -726,31 +726,39 @@ hr {
   background: #fff;
 }
 
-.athlete-entry-card legend {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
+.athlete-entry-heading {
   padding: 0 0.35rem;
-  font-weight: 700;
 }
 
 .athlete-card-toggle {
-  min-height: 2rem;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.4rem;
-  background: #fff;
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #334155;
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
+  text-align: left;
   cursor: pointer;
 }
 
 .athlete-card-toggle:hover {
-  background: #f1f5f9;
+  color: #1d4ed8;
+}
+
+.athlete-card-toggle:focus-visible {
+  border-radius: 0.2rem;
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.athlete-card-chevron {
+  color: #64748b;
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 .athlete-entry-birth-year {
